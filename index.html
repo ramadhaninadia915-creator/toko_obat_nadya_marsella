@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Data Toko Obat</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #f4f6f9;
+            color: #333;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            background: #2c3e50;
+            color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 20px;
+        }
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .card h2 {
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 5px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            outline: none;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: #3498db;
+        }
+        button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-submit {
+            background-color: #2ecc71;
+            color: white;
+        }
+        .btn-submit:hover {
+            background-color: #27ae60;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+            padding: 5px 10px;
+            font-size: 0.8rem;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #f2f2f2;
+            color: #2c3e50;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        .empty-row {
+            text-align: center;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Apotek Digital - Manajemen Obat</h1>
+        <p>Kelola data stok dan harga obat dengan mudah</p>
+    </header>
+
+    <div class="main-content">
+        <div class="card">
+            <h2>Tambah / Edit Obat</h2>
+            <form id="formObat">
+                <input type="hidden" id="indexObat">
+                <div class="form-group">
+                    <label for="namaObat">Nama Obat</label>
+                    <input type="text" id="namaObat" required placeholder="Contoh: Paracetamol">
+                </div>
+                <div class="form-group">
+                    <label for="jenisObat">Jenis Obat</label>
+                    <input type="text" id="jenisObat" required placeholder="Contoh: Tablet, Sirup, Kapsul">
+                </div>
+                <div class="form-group">
+                    <label for="kategoriObat">Kategori</label>
+                    <select id="kategoriObat" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        <option value="Bebas">Bebas</option>
+                        <option value="Bebas Terbatas">Bebas Terbatas</option>
+                        <option value="Obat Keras">Obat Keras</option>
+                        <option value="Resep Dokter">Resep Dokter</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="hargaObat">Harga (Rp)</label>
+                    <input type="number" id="hargaObat" min="0" required placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="stokObat">Stok</label>
+                    <input type="number" id="stokObat" min="0" required placeholder="0">
+                </div>
+                <div class="form-group">
+                    <label for="tglKadaluarsa">Tanggal Kadaluarsa</label>
+                    <input type="date" id="tglKadaluarsa" required>
+                </div>
+                <button type="submit" class="btn-submit" id="btnSimpan">Simpan Data</button>
+            </form>
+        </div>
+
+        <div class="card" style="overflow-x: auto;">
+            <h2>Daftar Stok Obat</h2>
+            <table id="tabelObat">
+                <thead>
+                    <tr>
+                        <th>Nama Obat</th>
+                        <th>Jenis</th>
+                        <th>Kategori</th>
+                        <th>Harga</th>
+                        <th>Stok</th>
+                        <th>Exp Date</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="listObat">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Ambil element DOM
+    const formObat = document.getElementById('formObat');
+    const listObat = document.getElementById('listObat');
+    const btnSimpan = document.getElementById('btnSimpan');
+    
+    // Inisialisasi data dari LocalStorage atau array kosong
+    let dataObat = JSON.parse(localStorage.getItem('dataObat')) || [];
+
+    // Fungsi untuk menampilkan data ke tabel
+    function tampilkanData() {
+        listObat.innerHTML = '';
+
+        if (dataObat.length === 0) {
+            listObat.innerHTML = `<tr><td colspan="7" class="empty-row">Belum ada data obat.</td></tr>`;
+            return;
+        }
+
+        dataObat.forEach((obat, index) => {
+            const formatHarga = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(obat.harga);
+            
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td><strong>${obat.nama}</strong></td>
+                <td>${obat.jenis}</td>
+                <td>${obat.kategori}</td>
+                <td>${formatHarga}</td>
+                <td>${obat.stok}</td>
+                <td>${obat.expired}</td>
+                <td>
+                    <button class="btn-danger" onclick="hapusObat(${index})">Hapus</button>
+                </td>
+            `;
+            listObat.appendChild(tr);
+        });
+    }
+
+    // Fungsi menambah data obat
+    formObat.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        // Mengambil nilai input
+        const nama = document.getElementById('namaObat').value;
+        const jenis = document.getElementById('jenisObat').value;
+        const kategori = document.getElementById('kategoriObat').value;
+        const harga = document.getElementById('hargaObat').value;
+        const stok = document.getElementById('stokObat').value;
+        const expired = document.getElementById('tglKadaluarsa').value;
+
+        // Bungkus jadi objek baru
+        const obatBaru = { nama, jenis, kategori, harga, stok, expired };
+
+        // Tambah ke array
+        dataObat.push(obatBaru);
+
+        // Simpan ke LocalStorage
+        localStorage.setItem('dataObat', JSON.stringify(dataObat));
+
+        // Reset form dan render ulang tabel
+        formObat.reset();
+        tampilkanData();
+    });
+
+    // Fungsi menghapus data obat
+    window.hapusObat = function(index) {
+        if(confirm('Apakah Anda yakin ingin menghapus obat ini?')) {
+            dataObat.splice(index, 1);
+            localStorage.setItem('dataObat', JSON.stringify(dataObat));
+            tampilkanData();
+        }
+    }
+
+    // Jalankan fungsi tampilkan data saat pertama kali halaman dimuat
+    tampilkanData();
+</script>
+
+</body>
+</html>
